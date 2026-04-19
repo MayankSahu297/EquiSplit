@@ -1,0 +1,99 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String
+  phone     String?  // WhatsApp phone number with country code
+  createdAt DateTime @default(now())
+  
+  paidExpenses      Expense[] @relation("PaidExpenses")
+  expenseSplits     ExpenseParticipant[]
+  memberships       GroupMember[]
+  sentSettlements   Settlement[] @relation("SettlementsPaid")
+  receivedSettlements Settlement[] @relation("SettlementsReceived")
+  friendsAsUser1    Friend[] @relation("User1Friends")
+  friendsAsUser2    Friend[] @relation("User2Friends")
+}
+
+model Friend {
+  id        Int      @id @default(autoincrement())
+  user1Id   Int
+  user2Id   Int
+  status    String   @default("ACCEPTED")
+  createdAt DateTime @default(now())
+
+  user1     User     @relation("User1Friends", fields: [user1Id], references: [id])
+  user2     User     @relation("User2Friends", fields: [user2Id], references: [id])
+
+  @@unique([user1Id, user2Id])
+}
+
+model Group {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  createdAt   DateTime @default(now())
+  
+  members     GroupMember[]
+  expenses    Expense[]
+}
+
+model GroupMember {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  groupId   Int
+  joinedAt  DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id])
+  group     Group    @relation(fields: [groupId], references: [id])
+
+  @@unique([userId, groupId])
+}
+
+model Expense {
+  id          Int      @id @default(autoincrement())
+  description String
+  amount      Float
+  date        DateTime @default(now())
+  splitMethod String   @default("EQUAL")
+  
+  groupId     Int?
+  group       Group?   @relation(fields: [groupId], references: [id])
+  
+  paidById    Int
+  paidBy      User     @relation("PaidExpenses", fields: [paidById], references: [id])
+  
+  participants ExpenseParticipant[]
+}
+
+model ExpenseParticipant {
+  id        Int      @id @default(autoincrement())
+  expenseId Int
+  userId    Int
+  amountOwed Float
+  
+  expense   Expense  @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@unique([expenseId, userId])
+}
+
+model Settlement {
+  id        Int      @id @default(autoincrement())
+  payerId   Int
+  payeeId   Int
+  amount    Float
+  date      DateTime @default(now())
+  
+  payer     User     @relation("SettlementsPaid", fields: [payerId], references: [id])
+  payee     User     @relation("SettlementsReceived", fields: [payeeId], references: [id])
+}
