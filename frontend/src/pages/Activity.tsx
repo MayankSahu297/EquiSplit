@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import api from '../api';
 import { useAuth } from '../context/AuthContext';
 import { Activity as ActivityIcon, Receipt, CreditCard } from 'lucide-react';
@@ -60,7 +60,7 @@ export const Activity = () => {
           </div>
         ) : (
           <ul className="divide-y divide-gray-100">
-            {items.map((item, i) => (
+            {items.map((item) => (
               <li key={`${item.type}-${item.id}`} className="p-4 md:p-5 hover:bg-gray-50 transition-colors flex items-start gap-3 md:gap-4">
                 {item.type === 'expense' ? (
                   <>

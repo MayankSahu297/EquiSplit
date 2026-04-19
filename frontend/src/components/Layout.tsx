@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link, useNavigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { LayoutDashboard, Users, UserPlus, LogOut, Activity, Plus, FileText } from 'lucide-react';
